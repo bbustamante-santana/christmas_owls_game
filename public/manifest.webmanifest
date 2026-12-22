@@ -1,0 +1,26 @@
+{
+  "name": "Christmas Owls: La rebelión de los Grinch",
+  "short_name": "Christmas Owls",
+  "description": "Lanza búhos navideños, derriba fortalezas y detén a los profesores gruñones.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#12324f",
+  "theme_color": "#12324f",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+:root {
+  color-scheme: dark;
+  --bg: #0d2238;
+  --accent: #f0b429;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(circle at top, #1d4d73, var(--bg) 55%);
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  touch-action: none;
+}
+
+#game-root,
+#game-root canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#rotate-hint {
+  display: none;
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  background: rgba(12, 28, 46, 0.88);
+  color: #fff6d8;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 14px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+#install-btn {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 30;
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 18px;
+  background: linear-gradient(#ffd56a, #f0b429);
+  color: #3a2508;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+@media (orientation: portrait) and (max-width: 900px) {
+  #rotate-hint {
+    display: block;
+  }
+}

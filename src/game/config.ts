@@ -1,0 +1,14 @@
+export const GAME_WIDTH = 1280;
+export const GAME_HEIGHT = 720;
+export const GROUND_Y = 648;
+export const SLING_X = 188;
+export const SLING_Y = 528;
+export const MAX_PULL = 118;
+export const LAUNCH_POWER = 0.135;
+export const TRAJECTORY_GRAVITY = 0.32;
+export const TRAJECTORY_AIR = 0.01;
+export const WORLD_GRAVITY = 1.15;
+export const OWL_RADIUS = 28;
+export const SETTLE_SPEED = 0.18;
+export const SETTLE_FRAMES = 50;
+export const SHOT_TIMEOUT_MS = 9000;

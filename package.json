@@ -1,0 +1,20 @@
+{
+  "name": "christmas-owls-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Christmas Owls: La rebelión de los Grinch — juego 2D de lanzamiento navideño",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "assets": "python3 scripts/prepare_assets.py"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vite": "7.3.1"
+  }
+}
