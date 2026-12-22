@@ -1,9 +1,18 @@
-const CACHE = 'christmas-owls-v1';
+const CACHE = 'christmas-owls-v3';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE).then((cache) =>
-      cache.addAll(['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png']),
+      cache.addAll([
+        './',
+        './index.html',
+        './instalar.html',
+        './flyer-instalar.png',
+        './qr-juego.png',
+        './manifest.webmanifest',
+        './icons/icon-192.png',
+        './icons/icon-512.png',
+      ]),
     ),
   );
   self.skipWaiting();
