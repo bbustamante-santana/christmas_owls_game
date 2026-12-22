@@ -33,17 +33,32 @@ export class MenuScene extends Phaser.Scene {
     makeButton(this, 850, 580, 'Configuración', () => this.scene.start('Settings'), 230, 0xffd0a8);
 
     this.add
-      .text(640, 636, `Dificultad adaptativa: ${difficultyLabel()}`, {
+      .text(640, 624, `Dificultad adaptativa: ${difficultyLabel()}`, {
         fontFamily: 'Trebuchet MS, Segoe UI, sans-serif',
         fontSize: '18px',
         color: '#d7ecff',
       })
       .setOrigin(0.5);
 
-    addPoweredBy(this, 700);
+    const installLink = this.add
+      .text(640, 650, 'Cómo instalar en iPhone y Android', {
+        fontFamily: 'Trebuchet MS, Segoe UI, sans-serif',
+        fontSize: '18px',
+        color: '#9be7ff',
+        fontStyle: 'bold',
+      })
+      .setOrigin(0.5)
+      .setInteractive({ useHandCursor: true });
+    installLink.on('pointerup', () => {
+      AudioEngine.unlock();
+      AudioEngine.click();
+      window.location.href = './instalar.html';
+    });
+
+    addPoweredBy(this, 698);
     AudioEngine.playMenuMusic();
     this.add
-      .text(640, 664, `♪ ${AudioEngine.getMusicState().name ?? 'Villancico'}`, {
+      .text(640, 672, `♪ ${AudioEngine.getMusicState().name ?? 'Villancico'}`, {
         fontFamily: 'Trebuchet MS, Segoe UI, sans-serif',
         fontSize: '16px',
         color: '#ffe08a',

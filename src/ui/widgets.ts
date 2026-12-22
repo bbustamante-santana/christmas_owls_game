@@ -20,15 +20,26 @@ export function addBackdrop(scene: Phaser.Scene, color = 0x0f2c4a, decorations =
 }
 
 export function addPoweredBy(scene: Phaser.Scene, y = 698): void {
-  scene.add
-    .text(640, y, 'Powered by Unidad Educativa Santana Unesa S.A. (Ecuador)', {
+  const label = 'Powered by Unidad Educativa Santana Unesa S.A. (Ecuador)';
+  const text = scene.add
+    .text(0, 0, label, {
       fontFamily: FONT,
       fontSize: '16px',
       color: '#ffe9a8',
       fontStyle: 'bold',
     })
-    .setOrigin(0.5)
-    .setDepth(30);
+    .setOrigin(0, 0.5);
+
+  const hasLogo = scene.textures.exists('logo-santana-clear');
+  const logo = hasLogo ? scene.add.image(0, 0, 'logo-santana-clear').setOrigin(0, 0.5) : null;
+  if (logo) logo.setScale(34 / logo.height);
+
+  const gap = logo ? 10 : 0;
+  const logoWidth = logo ? logo.displayWidth : 0;
+  const total = logoWidth + gap + text.width;
+  const left = 640 - total / 2;
+  if (logo) logo.setPosition(left, y).setDepth(30);
+  text.setPosition(left + logoWidth + gap, y).setDepth(30);
 }
 
 export function makeXmasTitle(scene: Phaser.Scene, x: number, y: number, size = 72): Phaser.GameObjects.Container {

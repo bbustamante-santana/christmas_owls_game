@@ -8,7 +8,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "assets": "python3 scripts/prepare_assets.py"
+    "assets": "python3 scripts/prepare_assets.py",
+    "flyer": "python3 scripts/make_flyer.py"
   },
   "dependencies": {
     "phaser": "3.90.0"

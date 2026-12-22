@@ -13,6 +13,9 @@ export class SettingsScene extends Phaser.Scene {
     makeTitle(this, 52, 'Configuración', 42);
     AudioEngine.playMenuMusic();
     this.renderControls();
+    makeButton(this, 640, 508, 'Cómo instalar', () => {
+      window.location.href = './instalar.html';
+    }, 280, 0x9be07a);
     makeButton(this, 640, 628, 'Volver', () => this.scene.start('Menu'), 220, 0xffd0a8);
     addPoweredBy(this);
   }

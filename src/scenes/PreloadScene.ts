@@ -26,6 +26,8 @@ export class PreloadScene extends Phaser.Scene {
     this.load.image('teacher-frost', './assets/teachers/teacher-frost.png');
     this.load.image('teacher-holly', './assets/teachers/teacher-holly.png');
     this.load.image('teacher-principal', './assets/teachers/teacher-principal.png');
+    this.load.image('logo-santana', './assets/brand/logo-santana.png');
+    this.load.image('logo-santana-clear', './assets/brand/logo-santana-clear.png');
   }
 
   create(): void {

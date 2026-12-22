@@ -83,6 +83,29 @@ No hay APIs de pago ni modelos de lenguaje.
 - **Asistente de puntería:** búsqueda en rejilla de ángulos y fuerzas, más simulación de trayectorias.
 - **Validación de niveles:** simulación de asentamiento y búsqueda de disparos alcanzables.
 
+## Instalar en el celular
+
+El flyer con los pasos está en [`instalar.html`](https://bbustamante-santana.github.io/christmas_owls_game/instalar.html) y la imagen para compartir en `public/flyer-instalar.png`.
+
+Juego: https://bbustamante-santana.github.io/christmas_owls_game/
+
+### iPhone y iPad
+
+1. Abre Safari y entra al enlace del juego.
+2. Toca Compartir (cuadrado con flecha hacia arriba).
+3. Elige **Añadir a pantalla de inicio** y confirma **Añadir**.
+4. Abre el ícono de Xmas Owls y gira el celular de lado.
+
+### Android
+
+1. Abre Chrome y entra al enlace del juego.
+2. Toca el menú de tres puntos.
+3. Elige **Instalar aplicación** o **Añadir a pantalla principal**.
+4. También puedes usar el botón **Instalar juego** si aparece en la página.
+5. Abre el ícono y gira el celular de lado.
+
+La primera carga necesita internet. Después el juego puede funcionar sin conexión.
+
 ## PWA y guardado
 
 - Manifest, iconos 192/512, modo standalone e instalación desde el navegador.
