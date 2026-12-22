@@ -49,7 +49,8 @@ const config: Phaser.Types.Core.GameConfig = {
 };
 
 const game = new Phaser.Game(config);
-(window as unknown as { christmasOwls: Phaser.Game }).christmasOwls = game;
+(window as unknown as { christmasOwls: Phaser.Game; christmasOwlsAudio: typeof AudioEngine }).christmasOwls = game;
+(window as unknown as { christmasOwlsAudio: typeof AudioEngine }).christmasOwlsAudio = AudioEngine;
 
 window.addEventListener('pointerdown', () => AudioEngine.unlock(), { once: true });
 

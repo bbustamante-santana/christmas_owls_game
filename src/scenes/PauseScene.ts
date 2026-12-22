@@ -8,20 +8,21 @@ export class PauseScene extends Phaser.Scene {
 
   create(): void {
     this.add.rectangle(640, 360, 1280, 720, 0x061018, 0.62);
-    makePanel(this, 640, 360, 460, 380);
-    makeTitle(this, 230, 'Pausa', 44);
-    makeButton(this, 640, 320, 'Continuar', () => {
+    makePanel(this, 640, 360, 480, 420);
+    makeTitle(this, 196, 'Pausa', 48);
+    makeButton(this, 640, 286, 'Continuar', () => {
       this.scene.stop();
       this.scene.resume('Game');
-    });
-    makeButton(this, 640, 400, 'Reiniciar', () => {
+    }, 260);
+    makeButton(this, 640, 362, 'Reiniciar', () => {
+      const tutorial = Boolean((this.scene.get('Game') as Phaser.Scene & { tutorial?: boolean }).tutorial);
       this.scene.stop();
       this.scene.stop('Game');
-      this.scene.start('Game');
-    }, 280, 0x7ec8f0);
-    makeButton(this, 640, 480, 'Niveles', () => {
+      this.scene.start('Game', { tutorial });
+    }, 260, 0x7ec8f0);
+    makeButton(this, 640, 438, 'Niveles', () => {
       this.scene.stop('Game');
       this.scene.start('LevelSelect');
-    }, 280, 0xffd0a8);
+    }, 260, 0xffd0a8);
   }
 }

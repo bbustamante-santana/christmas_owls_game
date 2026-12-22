@@ -3,7 +3,7 @@ import { AudioEngine } from '../audio/AudioEngine';
 import { Session } from '../game/session';
 import { CAMPAIGN_LEVELS, getCampaignLevel } from '../levels/catalog';
 import { loadSave } from '../persistence/storage';
-import { makeButton, makePanel, makeTitle } from '../ui/widgets';
+import { addPoweredBy, makeButton, makePanel, makeTitle } from '../ui/widgets';
 
 export class ResultScene extends Phaser.Scene {
   constructor() {
@@ -12,11 +12,13 @@ export class ResultScene extends Phaser.Scene {
 
   create(): void {
     const result = Session.lastResult;
+    AudioEngine.playMenuMusic();
     this.add.rectangle(640, 360, 1280, 720, 0x0d2238, 1);
-    makePanel(this, 640, 360, 620, 500);
+    makePanel(this, 640, 370, 980, 560);
     if (!result) {
       makeTitle(this, 220, 'Sin resultado', 40);
-      makeButton(this, 640, 420, 'Menú', () => this.scene.start('Menu'));
+      makeButton(this, 640, 420, 'Menú', () => this.scene.start('Menu'), 220);
+      addPoweredBy(this);
       return;
     }
 
@@ -38,13 +40,14 @@ export class ResultScene extends Phaser.Scene {
     if (result.won) AudioEngine.win();
     else AudioEngine.lose();
 
-    makeButton(this, 430, 530, 'Reiniciar', () => this.scene.start('Game'), 200, 0x7ec8f0);
+    makeButton(this, 430, 528, 'Reiniciar', () => this.scene.start('Game', { tutorial: false }), 220, 0x7ec8f0);
     if (result.won) {
-      makeButton(this, 850, 530, 'Siguiente', () => this.nextLevel(), 200, 0x9be07a);
+      makeButton(this, 850, 528, 'Siguiente', () => this.nextLevel(), 220, 0x9be07a);
     } else {
-      makeButton(this, 850, 530, 'Niveles', () => this.scene.start('LevelSelect'), 200, 0x9be07a);
+      makeButton(this, 850, 528, 'Niveles', () => this.scene.start('LevelSelect'), 220, 0x9be07a);
     }
-    makeButton(this, 640, 610, 'Menú', () => this.scene.start('Menu'), 200, 0xffd0a8);
+    makeButton(this, 640, 608, 'Menú', () => this.scene.start('Menu'), 200, 0xffd0a8);
+    addPoweredBy(this);
   }
 
   private nextLevel(): void {
@@ -61,7 +64,7 @@ export class ResultScene extends Phaser.Scene {
     const save = loadSave();
     if (nextIndex <= CAMPAIGN_LEVELS.length && nextIndex <= save.unlocked) {
       Session.currentLevel = getCampaignLevel(nextIndex);
-      this.scene.start('Game');
+      this.scene.start('Game', { tutorial: false });
       return;
     }
     this.scene.start('LevelSelect');

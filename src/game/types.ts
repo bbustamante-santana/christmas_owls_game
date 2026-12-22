@@ -76,25 +76,25 @@ export const OWL_INFO: Record<
   { name: string; ability: string; texture: string; hint: string }
 > = {
   scarf: {
-    name: 'Bufanda',
+    name: 'Búho Bufanda',
     ability: 'Impacto pesado',
     texture: 'owl-scarf',
     hint: 'Toca en vuelo para volverse más pesado y romper piedra.',
   },
   blue: {
-    name: 'Invierno',
+    name: 'Búho Invierno',
     ability: 'Congelar',
     texture: 'owl-blue',
     hint: 'Toca en vuelo para congelar los bloques cercanos.',
   },
   elf: {
-    name: 'Duende',
+    name: 'Búho Duende',
     ability: 'División triple',
     texture: 'owl-elf',
     hint: 'Toca en vuelo para dividirse en tres proyectiles.',
   },
   reindeer: {
-    name: 'Reno',
+    name: 'Búho Reno',
     ability: 'Impulso extra',
     texture: 'owl-reindeer',
     hint: 'Toca en vuelo para acelerar en la dirección actual.',

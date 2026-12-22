@@ -2,7 +2,8 @@ import Phaser from 'phaser';
 import { CAMPAIGN_LEVELS } from '../levels/catalog';
 import { Session } from '../game/session';
 import { setTutorialDone } from '../persistence/storage';
-import { addBackdrop, makeButton, makeTitle } from '../ui/widgets';
+import { addBackdrop, addPoweredBy, makeButton, makeTitle } from '../ui/widgets';
+import { AudioEngine } from '../audio/AudioEngine';
 
 const STEPS = [
   'Arrastra un búho hacia atrás en la resortera para cargar el lanzamiento.',
@@ -23,6 +24,7 @@ export class TutorialScene extends Phaser.Scene {
   create(): void {
     addBackdrop(this);
     makeTitle(this, 80, 'Tutorial interactivo', 42);
+    AudioEngine.playTutorialMusic();
     this.add.image(640, 250, 'owl-scarf').setScale(0.7);
     this.body = this.add
       .text(640, 400, STEPS[0], {
@@ -34,9 +36,10 @@ export class TutorialScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
-    makeButton(this, 500, 540, 'Siguiente', () => this.next(), 220, 0x7ec8f0);
-    makeButton(this, 780, 540, 'Probar ahora', () => this.playDemo(), 240, 0x9be07a);
-    makeButton(this, 640, 620, 'Volver', () => this.scene.start('Menu'), 200, 0xffd0a8);
+    makeButton(this, 430, 528, 'Siguiente', () => this.next(), 220, 0x7ec8f0);
+    makeButton(this, 850, 528, 'Probar ahora', () => this.playDemo(), 230, 0x9be07a);
+    makeButton(this, 640, 608, 'Volver', () => this.scene.start('Menu'), 200, 0xffd0a8);
+    addPoweredBy(this);
   }
 
   private next(): void {

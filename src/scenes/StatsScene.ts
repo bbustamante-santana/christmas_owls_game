@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { currentSkill, difficultyLabel } from '../ai/adaptive';
 import { loadSave } from '../persistence/storage';
-import { addBackdrop, makeButton, makePanel, makeTitle } from '../ui/widgets';
+import { addBackdrop, addPoweredBy, makeButton, makePanel, makeTitle } from '../ui/widgets';
+import { AudioEngine } from '../audio/AudioEngine';
 
 export class StatsScene extends Phaser.Scene {
   constructor() {
@@ -11,6 +12,7 @@ export class StatsScene extends Phaser.Scene {
   create(): void {
     addBackdrop(this);
     makeTitle(this, 70, 'Estadísticas', 44);
+    AudioEngine.playMenuMusic();
     makePanel(this, 640, 340, 720, 420);
     const save = loadSave();
     const accuracy = save.stats.shots ? Math.round((save.stats.hits / save.stats.shots) * 100) : 0;
@@ -37,6 +39,7 @@ export class StatsScene extends Phaser.Scene {
         lineSpacing: 8,
       })
       .setOrigin(0.5);
-    makeButton(this, 640, 640, 'Volver', () => this.scene.start('Menu'), 220, 0xffd0a8);
+    makeButton(this, 640, 628, 'Volver', () => this.scene.start('Menu'), 220, 0xffd0a8);
+    addPoweredBy(this);
   }
 }

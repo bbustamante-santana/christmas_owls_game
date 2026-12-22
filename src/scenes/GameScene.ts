@@ -5,9 +5,11 @@ import { AudioEngine } from '../audio/AudioEngine';
 import { drawBiome } from '../art/backgrounds';
 import { drawBlockTexture } from '../art/textures';
 import {
+  GRAB_RADIUS,
   GROUND_Y,
   LAUNCH_POWER,
   MAX_PULL,
+  OWL_MASS,
   OWL_RADIUS,
   SETTLE_FRAMES,
   SETTLE_SPEED,
@@ -20,7 +22,7 @@ import { OWL_INFO, type LevelDef, type MaterialId, type OwlId } from '../game/ty
 import { getCampaignLevel } from '../levels/catalog';
 import { loadSave, recordAbility, recordAttempt, recordResult, recordShot } from '../persistence/storage';
 import { MATERIALS } from '../physics/materials';
-import { launchVelocity, simulateTrajectory } from '../physics/trajectory';
+import { launchVelocity, pullPower, simulateTrajectory } from '../physics/trajectory';
 
 type Phase = 'ready' | 'aiming' | 'flying' | 'settling' | 'ended';
 
@@ -50,13 +52,15 @@ export class GameScene extends Phaser.Scene {
   private slingGfx!: Phaser.GameObjects.Graphics;
   private queueIcons: Phaser.GameObjects.Image[] = [];
   private aimLine!: Phaser.GameObjects.Graphics;
+  private powerBar!: Phaser.GameObjects.Graphics;
+  private powerLabel!: Phaser.GameObjects.Text;
 
   constructor() {
     super('Game');
   }
 
   init(data: { tutorial?: boolean }): void {
-    this.tutorial = Boolean(data?.tutorial);
+    this.tutorial = data?.tutorial === true;
     this.level = Session.currentLevel ?? getCampaignLevel(1);
     Session.currentLevel = this.level;
     this.phase = 'ready';
@@ -108,6 +112,8 @@ export class GameScene extends Phaser.Scene {
     }
 
     if (loadSave().settings.aimAssist) this.drawAimAssist();
+    AudioEngine.playLevelMusic(this.level, this.tutorial);
+    this.showCarolName();
   }
 
   update(): void {
@@ -133,39 +139,89 @@ export class GameScene extends Phaser.Scene {
   }
 
   private createHud(): void {
-    this.add.rectangle(640, 28, 1280, 56, 0x0d2238, 0.55).setDepth(20);
+    this.add.rectangle(640, 34, 1280, 68, 0x0d2238, 0.62).setDepth(20);
     this.hudScore = this.add
-      .text(24, 16, 'Puntos: 0', { fontFamily: 'Trebuchet MS, Segoe UI, sans-serif', fontSize: '22px', color: '#fff6d8' })
+      .text(24, 18, 'Puntos: 0', { fontFamily: 'Trebuchet MS, Segoe UI, sans-serif', fontSize: '26px', color: '#fff6d8', fontStyle: 'bold' })
       .setDepth(21);
     this.hudShots = this.add
-      .text(250, 16, '', { fontFamily: 'Trebuchet MS, Segoe UI, sans-serif', fontSize: '22px', color: '#fff6d8' })
+      .text(250, 18, '', { fontFamily: 'Trebuchet MS, Segoe UI, sans-serif', fontSize: '26px', color: '#fff6d8', fontStyle: 'bold' })
       .setDepth(21);
     this.hudHint = this.add
-      .text(640, 690, this.level.name, {
+      .text(640, 688, this.level.name, {
         fontFamily: 'Trebuchet MS, Segoe UI, sans-serif',
-        fontSize: '18px',
+        fontSize: '20px',
         color: '#16324c',
+        fontStyle: 'bold',
       })
       .setOrigin(0.5)
       .setDepth(21);
 
-    this.makeHudButton(980, 28, 'Pausa', () => {
+    this.powerBar = this.add.graphics().setDepth(21);
+    this.powerLabel = this.add
+      .text(24, 156, 'Fuerza: 0%', {
+        fontFamily: 'Trebuchet MS, Segoe UI, sans-serif',
+        fontSize: '18px',
+        color: '#16324c',
+        fontStyle: 'bold',
+      })
+      .setDepth(21);
+    this.drawPowerBar(0);
+
+    this.makeHudButton(860, 34, 'Pausa', () => {
       this.scene.pause();
       this.scene.launch('Pause');
     });
-    this.makeHudButton(1100, 28, 'Reiniciar', () => this.scene.restart());
-    this.makeHudButton(1220, 28, 'Salir', () => this.scene.start('LevelSelect'));
+    this.makeHudButton(1004, 34, 'Reiniciar', () => this.scene.restart());
+    this.makeHudButton(1148, 34, 'Salir', () => this.scene.start('LevelSelect'));
     this.refreshHud();
   }
 
   private makeHudButton(x: number, y: number, label: string, onClick: () => void): void {
-    const bg = this.add.rectangle(x, y, 108, 36, 0xf0b429).setStrokeStyle(2, 0x7a4e10).setDepth(21);
+    const width = 124;
+    const height = 42;
+    const gfx = this.add.graphics().setDepth(21);
+    const paint = (fill: number) => {
+      gfx.clear();
+      gfx.fillStyle(0x000000, 0.18);
+      gfx.fillRoundedRect(x - width / 2, y - height / 2 + 3, width, height, height / 2);
+      gfx.fillStyle(fill, 1);
+      gfx.fillRoundedRect(x - width / 2, y - height / 2, width, height, height / 2);
+      gfx.lineStyle(2, 0xffffff, 0.5);
+      gfx.strokeRoundedRect(x - width / 2, y - height / 2, width, height, height / 2);
+    };
+    paint(0xf0b429);
     this.add
-      .text(x, y, label, { fontFamily: 'Trebuchet MS, Segoe UI, sans-serif', fontSize: '16px', color: '#3a2508', fontStyle: 'bold' })
+      .text(x, y, label, { fontFamily: 'Trebuchet MS, Segoe UI, sans-serif', fontSize: '18px', color: '#3a2508', fontStyle: 'bold' })
       .setOrigin(0.5)
       .setDepth(22);
-    bg.setInteractive({ useHandCursor: true });
-    bg.on('pointerup', onClick);
+    gfx.setInteractive(new Phaser.Geom.Rectangle(x - width / 2, y - height / 2, width, height), Phaser.Geom.Rectangle.Contains);
+    gfx.input!.cursor = 'pointer';
+    gfx.on('pointerover', () => paint(0xffe08a));
+    gfx.on('pointerout', () => paint(0xf0b429));
+    gfx.on('pointerup', onClick);
+  }
+
+  private drawPowerBar(power: number): void {
+    this.powerBar.clear();
+    this.powerBar.fillStyle(0x16324c, 0.55);
+    this.powerBar.fillRoundedRect(24, 184, 220, 18, 8);
+    this.powerBar.fillStyle(power > 0.75 ? 0xff4d4d : 0xf0b429, 1);
+    this.powerBar.fillRoundedRect(24, 184, Math.max(8, 220 * power), 18, 8);
+    this.powerLabel.setText(`Fuerza: ${Math.round(power * 100)}%`);
+  }
+
+  private showCarolName(): void {
+    const name = AudioEngine.getMusicState().name;
+    if (!name) return;
+    this.add
+      .text(1256, 78, `♪ ${name}`, {
+        fontFamily: 'Trebuchet MS, Segoe UI, sans-serif',
+        fontSize: '16px',
+        color: '#16324c',
+        fontStyle: 'bold',
+      })
+      .setOrigin(1, 0)
+      .setDepth(21);
   }
 
   private refreshHud(): void {
@@ -173,7 +229,7 @@ export class GameScene extends Phaser.Scene {
     this.hudShots.setText(`Búhos: ${this.queue.length + (this.currentOwl ? 1 : 0)}`);
     this.queueIcons.forEach((icon) => icon.destroy());
     this.queueIcons = this.queue.map((id, i) =>
-      this.add.image(40 + i * 42, 78, OWL_INFO[id].texture).setScale(0.16).setDepth(21),
+      this.add.image(42 + i * 52, 122, OWL_INFO[id].texture).setScale(0.2).setDepth(21),
     );
   }
 
@@ -247,7 +303,7 @@ export class GameScene extends Phaser.Scene {
     owl.setBounce(0.38);
     owl.setFriction(0.08);
     owl.setDensity(next === 'scarf' ? 0.0032 : 0.0021);
-    owl.setFrictionAir(0.01);
+    owl.setFrictionAir(0.003);
     owl.setStatic(true);
     owl.role = 'owl';
     owl.setData('owlId', next);
@@ -269,7 +325,7 @@ export class GameScene extends Phaser.Scene {
       }
       if (this.phase !== 'ready' || !this.currentOwl) return;
       const dist = Phaser.Math.Distance.Between(pointer.worldX, pointer.worldY, this.currentOwl.x, this.currentOwl.y);
-      if (dist < 70) {
+      if (dist < GRAB_RADIUS) {
         this.phase = 'aiming';
         AudioEngine.stretch();
       }
@@ -284,7 +340,10 @@ export class GameScene extends Phaser.Scene {
       const nx = SLING_X + (dx / len) * clamped;
       const ny = SLING_Y + (dy / len) * clamped;
       this.currentOwl.setPosition(nx, ny);
-      this.drawTrajectory(SLING_X - nx, SLING_Y - ny);
+      const pullX = SLING_X - nx;
+      const pullY = SLING_Y - ny;
+      this.drawTrajectory(pullX, pullY);
+      this.drawPowerBar(pullPower(pullX, pullY, MAX_PULL));
     });
 
     this.input.on('pointerup', () => {
@@ -292,6 +351,7 @@ export class GameScene extends Phaser.Scene {
       const pullX = SLING_X - this.currentOwl.x;
       const pullY = SLING_Y - this.currentOwl.y;
       this.trajectory.clear();
+      this.drawPowerBar(0);
       if (Math.hypot(pullX, pullY) < 16) {
         this.currentOwl.setPosition(SLING_X, SLING_Y);
         this.phase = 'ready';
@@ -302,8 +362,9 @@ export class GameScene extends Phaser.Scene {
   }
 
   private drawTrajectory(pullX: number, pullY: number): void {
-    const vel = launchVelocity(pullX, pullY, LAUNCH_POWER);
-    const points = simulateTrajectory({ x: this.currentOwl?.x ?? SLING_X, y: this.currentOwl?.y ?? SLING_Y }, vel, 28);
+    const owlId = (this.currentOwl?.getData('owlId') as OwlId | undefined) ?? 'blue';
+    const vel = launchVelocity(pullX, pullY, LAUNCH_POWER, OWL_MASS[owlId]);
+    const points = simulateTrajectory({ x: this.currentOwl?.x ?? SLING_X, y: this.currentOwl?.y ?? SLING_Y }, vel, 42);
     this.trajectory.clear();
     this.trajectory.fillStyle(0xffffff, 0.9);
     points.forEach((p, i) => {
@@ -323,7 +384,7 @@ export class GameScene extends Phaser.Scene {
     });
     this.aimLine.strokePath();
     this.add
-      .text(24, 108, `Sugerencia: ${suggestion.angleDeg}°  fuerza ${Math.round(suggestion.power * 100)}%`, {
+      .text(24, 96, `Sugerencia: ${suggestion.angleDeg}°  fuerza ${Math.round(suggestion.power * 100)}%`, {
         fontFamily: 'Trebuchet MS, Segoe UI, sans-serif',
         fontSize: '16px',
         color: '#7a4e10',
@@ -333,10 +394,11 @@ export class GameScene extends Phaser.Scene {
 
   private launchOwl(pullX: number, pullY: number): void {
     if (!this.currentOwl) return;
-    const vel = launchVelocity(pullX, pullY, LAUNCH_POWER);
+    const owlId = this.currentOwl.getData('owlId') as OwlId;
+    const vel = launchVelocity(pullX, pullY, LAUNCH_POWER, OWL_MASS[owlId]);
     this.currentOwl.setStatic(false);
     this.currentOwl.setVelocity(vel.x, vel.y);
-    this.currentOwl.setAngularVelocity(0.08);
+    this.currentOwl.setAngularVelocity(vel.x * 0.012);
     this.flying = [this.currentOwl];
     this.currentOwl = null;
     this.phase = 'flying';

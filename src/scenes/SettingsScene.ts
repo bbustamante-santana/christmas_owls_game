@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { AudioEngine } from '../audio/AudioEngine';
 import { loadSave, updateSave } from '../persistence/storage';
-import { addBackdrop, makeButton, makeTitle } from '../ui/widgets';
+import { addBackdrop, addPoweredBy, makeButton, makeTitle } from '../ui/widgets';
 
 export class SettingsScene extends Phaser.Scene {
   constructor() {
@@ -10,9 +10,11 @@ export class SettingsScene extends Phaser.Scene {
 
   create(): void {
     addBackdrop(this);
-    makeTitle(this, 80, 'Configuración', 44);
+    makeTitle(this, 52, 'Configuración', 42);
+    AudioEngine.playMenuMusic();
     this.renderControls();
-    makeButton(this, 640, 640, 'Volver', () => this.scene.start('Menu'), 220, 0xffd0a8);
+    makeButton(this, 640, 628, 'Volver', () => this.scene.start('Menu'), 220, 0xffd0a8);
+    addPoweredBy(this);
   }
 
   private renderControls(): void {
@@ -23,7 +25,7 @@ export class SettingsScene extends Phaser.Scene {
     const save = loadSave();
     const rows: Array<{ y: number; label: string; action: () => void }> = [
       {
-        y: 200,
+        y: 148,
         label: `Música: ${save.settings.music ? 'Sí' : 'No'}`,
         action: () => {
           updateSave((s) => {
@@ -34,7 +36,7 @@ export class SettingsScene extends Phaser.Scene {
         },
       },
       {
-        y: 280,
+        y: 220,
         label: `Sonidos: ${save.settings.sfx ? 'Sí' : 'No'}`,
         action: () => {
           updateSave((s) => {
@@ -44,7 +46,7 @@ export class SettingsScene extends Phaser.Scene {
         },
       },
       {
-        y: 360,
+        y: 292,
         label: `Volumen música: ${Math.round(save.settings.musicVolume * 100)}%`,
         action: () => {
           updateSave((s) => {
@@ -55,7 +57,7 @@ export class SettingsScene extends Phaser.Scene {
         },
       },
       {
-        y: 440,
+        y: 364,
         label: `Volumen efectos: ${Math.round(save.settings.sfxVolume * 100)}%`,
         action: () => {
           updateSave((s) => {
@@ -65,7 +67,7 @@ export class SettingsScene extends Phaser.Scene {
         },
       },
       {
-        y: 520,
+        y: 436,
         label: `Asistente de puntería: ${save.settings.aimAssist ? 'Sí' : 'No'}`,
         action: () => {
           updateSave((s) => {
@@ -77,7 +79,7 @@ export class SettingsScene extends Phaser.Scene {
     ];
 
     rows.forEach((row) => {
-      const btn = makeButton(this, 640, row.y, row.label, row.action, 520, 0x7ec8f0);
+      const btn = makeButton(this, 640, row.y, row.label, row.action, 420, 0x7ec8f0);
       btn.setData('setting', true);
     });
   }

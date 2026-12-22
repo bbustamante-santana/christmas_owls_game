@@ -1,4 +1,13 @@
 import { loadSave } from '../persistence/storage';
+import {
+  MENU_CAROL,
+  TUTORIAL_CAROL,
+  carolForLevel,
+  midiToFreq,
+  type Carol,
+  type CarolNote,
+} from './carols';
+import type { LevelDef } from '../game/types';
 
 type Wave = OscillatorType;
 
@@ -7,6 +16,11 @@ class AudioEngineImpl {
   private musicTimer: number | null = null;
   private musicGain: GainNode | null = null;
   private started = false;
+  private currentCarol: Carol | null = null;
+  private melodyStep = 0;
+  private bassStep = 0;
+  private nextMelodyTime = 0;
+  private nextBassTime = 0;
 
   private ensure(): AudioContext | null {
     if (typeof window === 'undefined') return null;
@@ -82,49 +96,139 @@ class AudioEngineImpl {
     });
   }
 
+  playMenuMusic(): void {
+    this.playCarol(MENU_CAROL);
+  }
+
+  playTutorialMusic(): void {
+    this.playCarol(TUTORIAL_CAROL);
+  }
+
+  playLevelMusic(level: LevelDef, tutorial = false): void {
+    if (tutorial) {
+      this.playTutorialMusic();
+      return;
+    }
+    this.playCarol(carolForLevel(level.index, Boolean(level.generated), level.seed ?? 0));
+  }
+
+  getMusicState(): { playing: boolean; id: string | null; name: string | null } {
+    return {
+      playing: this.musicTimer != null,
+      id: this.currentCarol?.id ?? null,
+      name: this.currentCarol?.name ?? null,
+    };
+  }
+
   syncMusic(): void {
     const settings = loadSave().settings;
     if (!settings.music) {
       this.stopMusic();
       return;
     }
-    if (this.musicTimer != null) return;
+    if (this.musicTimer != null) {
+      this.applyMusicVolume();
+      return;
+    }
+    this.playCarol(this.currentCarol ?? MENU_CAROL, true);
+  }
+
+  private playCarol(carol: Carol, force = false): void {
+    const settings = loadSave().settings;
+    const sameTrack = this.currentCarol?.id === carol.id;
+    this.currentCarol = carol;
+    if (!settings.music) {
+      this.stopMusic(false);
+      return;
+    }
+    if (!force && this.musicTimer != null && sameTrack) {
+      this.applyMusicVolume();
+      return;
+    }
+    this.stopMusic(false);
     const ctx = this.ensure();
     if (!ctx) return;
     this.musicGain = ctx.createGain();
-    this.musicGain.gain.value = 0.045 * settings.musicVolume;
+    this.applyMusicVolume();
     this.musicGain.connect(ctx.destination);
-    const notes = [392, 494, 587, 494, 440, 523, 659, 523];
-    let step = 0;
-    const play = () => {
-      if (!this.musicGain || !this.ctx) return;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.value = notes[step % notes.length];
-      gain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(1, this.ctx.currentTime + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.0001, this.ctx.currentTime + 0.42);
-      osc.connect(gain).connect(this.musicGain);
-      osc.start();
-      osc.stop(this.ctx.currentTime + 0.45);
-      step += 1;
-    };
-    play();
-    this.musicTimer = window.setInterval(play, 460);
+    this.melodyStep = 0;
+    this.bassStep = 0;
+    this.nextMelodyTime = ctx.currentTime + 0.05;
+    this.nextBassTime = ctx.currentTime + 0.05;
+    this.schedule();
+    this.musicTimer = window.setInterval(() => this.schedule(), 40);
   }
 
-  stopMusic(): void {
+  private applyMusicVolume(): void {
+    if (!this.musicGain) return;
+    const settings = loadSave().settings;
+    this.musicGain.gain.value = 0.11 * settings.musicVolume;
+  }
+
+  private schedule(): void {
+    const ctx = this.ctx;
+    const carol = this.currentCarol;
+    if (!ctx || !carol || !this.musicGain) return;
+    const beat = 60 / carol.bpm;
+    while (this.nextMelodyTime < ctx.currentTime + 0.25) {
+      const note = carol.melody[this.melodyStep % carol.melody.length];
+      this.playNote(note, this.nextMelodyTime, beat, 'triangle', 0.55, 0);
+      if (note.midi > 0) this.playNote(note, this.nextMelodyTime, beat, 'sine', 0.12, 12);
+      this.nextMelodyTime += note.beats * beat;
+      this.melodyStep += 1;
+    }
+    while (this.nextBassTime < ctx.currentTime + 0.25) {
+      const note = carol.bass[this.bassStep % carol.bass.length];
+      this.playNote(note, this.nextBassTime, beat, 'sine', 0.28, 0);
+      this.nextBassTime += note.beats * beat;
+      this.bassStep += 1;
+    }
+  }
+
+  private playNote(
+    note: CarolNote,
+    when: number,
+    beat: number,
+    type: Wave,
+    volume: number,
+    octaveShift: number,
+  ): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.musicGain || note.midi <= 0) return;
+    const freq = midiToFreq(note.midi + octaveShift);
+    const duration = Math.max(0.08, note.beats * beat * 0.92);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, when);
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.exponentialRampToValueAtTime(volume, when + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + duration);
+    osc.connect(gain).connect(this.musicGain);
+    osc.start(when);
+    osc.stop(when + duration + 0.02);
+  }
+
+  stopMusic(clearCarol = true): void {
     if (this.musicTimer != null) {
       window.clearInterval(this.musicTimer);
       this.musicTimer = null;
     }
     this.musicGain?.disconnect();
     this.musicGain = null;
+    if (clearCarol) this.currentCarol = null;
   }
 
   refreshVolumes(): void {
-    this.stopMusic();
+    const settings = loadSave().settings;
+    if (!settings.music) {
+      this.stopMusic(false);
+      return;
+    }
+    if (this.musicTimer != null) {
+      this.applyMusicVolume();
+      return;
+    }
     this.syncMusic();
   }
 }

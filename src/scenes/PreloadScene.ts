@@ -9,7 +9,7 @@ export class PreloadScene extends Phaser.Scene {
 
   preload(): void {
     this.cameras.main.setBackgroundColor('#12324f');
-    makeTitle(this, 300, 'Cargando el invierno...', 36);
+    makeTitle(this, 300, 'Cargando el invierno...', 40);
     const barBg = this.add.rectangle(640, 380, 420, 24, 0x0b1c2d).setStrokeStyle(3, 0xf0b429);
     const bar = this.add.rectangle(434, 380, 8, 16, 0xf0b429).setOrigin(0, 0.5);
     this.load.on('progress', (value: number) => {

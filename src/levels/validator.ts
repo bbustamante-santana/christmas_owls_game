@@ -1,6 +1,6 @@
 import { GROUND_Y, LAUNCH_POWER, MAX_PULL, SLING_X, SLING_Y, WORLD_GRAVITY } from '../game/config';
 import type { LevelDef } from '../game/types';
-import { simulateTrajectory } from '../physics/trajectory';
+import { launchVelocity, simulateTrajectory } from '../physics/trajectory';
 
 export interface ValidationReport {
   ok: boolean;
@@ -82,9 +82,8 @@ export function validateLevel(level: LevelDef): ValidationReport {
     for (let power = 0.55; power <= 1.001; power += 0.15) {
       const rad = (-angle * Math.PI) / 180;
       const pull = MAX_PULL * power;
-      const vx = Math.cos(rad) * pull * LAUNCH_POWER;
-      const vy = Math.sin(rad) * pull * LAUNCH_POWER;
-      const path = simulateTrajectory({ x: SLING_X, y: SLING_Y }, { x: vx, y: vy }, 70);
+      const vel = launchVelocity(Math.cos(rad) * pull, Math.sin(rad) * pull, LAUNCH_POWER, 1);
+      const path = simulateTrajectory({ x: SLING_X, y: SLING_Y }, vel, 80);
       const hit = path.some((p) => targets.some((t) => Math.hypot(p.x - t.x, p.y - t.y) < t.r + 18));
       if (hit) reachableShots += 1;
     }
